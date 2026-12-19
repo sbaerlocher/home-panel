@@ -50,6 +50,24 @@ def span(card: dict) -> int:
     return 1 if isinstance(columns, int) and columns < 12 else 2
 
 
+def navigate_widget(card: dict, tap: dict, prefix: str, warn: list[str]) -> tuple[str, dict] | None:
+    """Button with tap_action navigate -> action showing a page, no HA call.
+
+    The target is the last segment of navigation_path: the dashboard prefix
+    (/casa-panel/szenen) carries no information on a panel.
+    """
+    path = str(tap.get("navigation_path") or "").split("?")[0]
+    head, _, fragment = path.partition("#")
+    target = slug((head or fragment).rstrip("/").split("/")[-1])
+    if not target:
+        warn.append(prefix + "navigate without navigation_path, skipped")
+        return None
+    if not card.get("icon"):
+        warn.append(prefix + "no icon, action needs one, skipped")
+        return None
+    return "action", {"label": esc(card.get("name") or target), "icon": icon_ref(card["icon"]), "target_page": target}
+
+
 def card_to_widget(card: dict, where: str, warn: list[str]) -> tuple[str, dict] | None:
     """Map one card to (widget, vars) without id/page/grid cell.
 
@@ -70,6 +88,8 @@ def card_to_widget(card: dict, where: str, warn: list[str]) -> tuple[str, dict] 
     action = None
     if widget == "action":
         tap = card.get("tap_action") or {}
+        if tap.get("action") == "navigate":
+            return navigate_widget(card, tap, prefix, warn)
         action = tap.get("perform_action") or tap.get("service")  # `service` is the legacy key
         kind = tap.get("action") or ("perform-action" if action else "toggle")
         if kind == "call-service":
@@ -133,7 +153,7 @@ packages:
   status: !include ../core/status.yaml
 """
 VAR_ORDER = ("id", "page", "title", "rows", "row", "col", "col_span",
-             "label", "icon", "entity", "attribute", "unit", "action", "style")
+             "label", "icon", "entity", "attribute", "unit", "action", "target_page", "style")
 
 
 def slug(text: str) -> str:
@@ -176,6 +196,7 @@ def generate(dashboard: dict, name: str, icons: set[str]) -> tuple[str, list[str
     warn: list[str] = []
     out = [HEADER.format(name=name, friendly_name=name.replace("-", " ").title())]
     used = set(RESERVED_IDS)
+    pages, targets = set(), []
     for i, view in enumerate(views):
         if not isinstance(view, dict):
             warn.append(f"views[{i}]: not a view, skipped")
@@ -189,6 +210,7 @@ def generate(dashboard: dict, name: str, icons: set[str]) -> tuple[str, list[str
         while page in used:
             page, n = f"{base}_{n}", n + 1
         used.add(page)
+        pages.add(page)
         title = None
         widgets = []
         for where, card in view_cards(view, i, warn):
@@ -208,6 +230,8 @@ def generate(dashboard: dict, name: str, icons: set[str]) -> tuple[str, list[str
             mapped = card_to_widget(card, where, warn)
             if mapped:
                 widgets.append((where, card, *mapped))
+                if "target_page" in mapped[1]:
+                    targets.append((f"{where} (type: {card.get('type')})", mapped[1]["target_page"]))
 
         # Grid placement: row 0 holds the page title, so widgets start below it.
         # ponytail: every row is CONTENT; FR(1) rows that spread the page are left to hand edits.
@@ -234,6 +258,10 @@ def generate(dashboard: dict, name: str, icons: set[str]) -> tuple[str, list[str
         rows = max(row + (1 if col else 0), 1)
         page_vars = {"id": page, **({"title": title} if title else {}), "rows": ["CONTENT"] * rows}
         out.append("\n" + widget_line("page", page_vars) + "".join(lines))
+    # Checked after all views, so a button may point at a later page.
+    for where, target in targets:
+        if target not in pages:
+            warn.append(f"{where}: target_page {target} is no generated page")
     return "".join(out), warn
 
 

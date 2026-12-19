@@ -43,6 +43,34 @@ def test_button():
     assert len(w) == 1
 
 
+def test_navigate():
+    w = []
+    nav = {"type": "button", "name": "Szenen", "icon": "mdi:palette",
+           "tap_action": {"action": "navigate", "navigation_path": "/casa-panel/szenen"}}
+    assert card_to_widget(nav, "c", w) == ("action", {"label": "Szenen", "icon": "${mdi_palette}", "target_page": "szenen"})
+    for path in ("/casa-panel/szenen/", "/casa-panel/szenen?edit=1", "#szenen"):
+        assert card_to_widget({**nav, "tap_action": {"action": "navigate", "navigation_path": path}}, "c", w)[1]["target_page"] == "szenen"
+    no_name = {"type": "button", "icon": "mdi:arrow-left", "entity": "scene.x",
+               "tap_action": {"action": "navigate", "navigation_path": "/casa-panel/start"}}
+    assert card_to_widget(no_name, "c", w) == ("action", {"label": "start", "icon": "${mdi_arrow_left}", "target_page": "start"})
+    assert w == []
+    for tap in ({"action": "navigate"}, {"action": "navigate", "navigation_path": ""}):
+        assert card_to_widget({"type": "button", "icon": "mdi:sofa", "tap_action": tap}, "c", w) is None
+    assert len(w) == 2 and "navigation_path" in w[-1]
+    assert card_to_widget({"type": "button", "tap_action": {"action": "navigate", "navigation_path": "/x/y"}}, "c", w) is None  # icon required
+
+
+def test_navigate_target_check():
+    nav = lambda p: {"type": "button", "name": "Go", "icon": "mdi:sofa",
+                     "tap_action": {"action": "navigate", "navigation_path": p}}
+    dash = {"views": [{"path": "start", "cards": [nav("/casa-panel/szenen"), nav("/casa-panel/gibtsnicht")]},
+                      {"path": "szenen", "cards": [nav("/casa-panel/start")]}]}
+    out, w = generate(dash, "demo", {"mdi_sofa"})
+    assert 'target_page: "szenen"' in out and 'target_page: "gibtsnicht"' in out
+    assert [m for m in w if "is no generated page" in m] == \
+        ["views[0].cards[1] (type: button): target_page gibtsnicht is no generated page"]
+
+
 def test_span_and_skips():
     # The panel grid has two columns: Lovelace columns < 12 take one, the rest both.
     assert span({"type": "button", "grid_options": {"columns": 6}}) == 1

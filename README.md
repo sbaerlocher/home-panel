@@ -125,7 +125,8 @@ esphome config devices/<name>.yaml
 - Jede View wird eine `page` (id aus `path`, sonst aus `title`), jede Karte ein Baustein nach der Tabelle «Bausteine»; `tile` mit `cover.*` wird `cover`.
 - Seitentitel aus der ersten `heading`-Karte der View, weitere Überschriften werden gemeldet.
 - Platzierung im Raster: Karten mit `grid_options.columns` unter 12 belegen eine Spalte, zwei davon teilen sich eine Zeile; alle anderen belegen beide Spalten. Alle Zeilen sind `CONTENT`.
-- Bekannte Lücken: `style` von `info`, `visibility`, `tap_action` mit `navigate` (`target_page`), `FR(1)`-Zeilen, Karten ausserhalb der Tabelle. Home-Assistant-Tags wie `!include` und `!secret` werden nicht aufgelöst, der Generator meldet sie und ignoriert sie; eine per `!include_dir_list` ausgelagerte Ansicht fehlt also im Ergebnis. Übersprungenes und Fehlendes (z. B. ein Icon, das nicht in `core/fonts/icons.yaml` steht) meldet der Generator auf stderr mit Fundstelle (`views[1].sections[0].cards[3]`).
+- `button` mit `tap_action: navigate` wird `action` mit `target_page` (letztes Segment von `navigation_path`); ein Ziel ohne passende View wird gemeldet.
+- Bekannte Lücken: `style` von `info`, `visibility`, `FR(1)`-Zeilen, Karten ausserhalb der Tabelle. Home-Assistant-Tags wie `!include` und `!secret` werden nicht aufgelöst, der Generator meldet sie und ignoriert sie; eine per `!include_dir_list` ausgelagerte Ansicht fehlt also im Ergebnis. Übersprungenes und Fehlendes (z. B. ein Icon, das nicht in `core/fonts/icons.yaml` steht) meldet der Generator auf stderr mit Fundstelle (`views[1].sections[0].cards[3]`).
 - Quelle für den echten Lauf ist das YAML-Dashboard `casa-panel` (`dashboards/panel.yaml` in der Home-Assistant-Konfiguration).
 - Generierte Gerätedateien nicht committen.
 
