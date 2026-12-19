@@ -7,7 +7,9 @@ ESPHome/LVGL-Firmware für Home-Assistant-Wandpanels. Das Panel zeigt an und mel
 ```
 core/
   board/jc4880p443-v3.yaml   Guition JC4880P443 V3 (ESP32-P4 + C6)
+  board/esp32-2424s012.yaml  Sunton ESP32-2424S012 (ESP32-C3, rund 240×240)
   board/sdl-480x800.yaml     Vorschau im Fenster auf dem Rechner
+  board/sdl-240x240.yaml     Vorschau für das runde Display
   theme.yaml                 Tokens + Stile (neutral, Standard)
   fonts/                     Schriften, Icon-Liste (icons.yaml)
   interfaces.yaml            Schnittstellen zu HA
@@ -17,6 +19,8 @@ themes/sbaerlocher.yaml      alternatives Theme (Rot #9c0001, Space Grotesk)
 extras/                      optional: audio, microphone, camera
 devices/korridor.yaml        Gerätedatei: welche Bausteine wo
 devices/korridor-preview.yaml  dieselbe Gerätedatei mit SDL statt Hardware
+devices/eingang.yaml         rundes Panel am Eingang, eine Seite
+devices/eingang-preview.yaml   Eingang mit SDL statt Hardware
 ```
 
 Board und Theme wählt die Gerätedatei per Substitution (`board`, `theme`). Die Vorschau überschreibt `board` und schaltet mit `status_screen: "false"` den Verbindungs-Screen ab.
@@ -112,6 +116,10 @@ Die `secrets.yaml` des Device Builders braucht `wifi_ssid`, `wifi_password` und 
 ## Neues Panel
 
 Neue Datei unter `devices/`, `board` und `theme` setzen, neben `interfaces` auch `status: !include ../core/status.yaml` einbinden, Seiten und Bausteine auflisten. Das Grundpaket bleibt unverändert.
+
+## Eingang (rundes Display)
+
+`devices/eingang.yaml` läuft auf dem Sunton ESP32-2424S012 (1.28 Zoll rund, 240×240, ESP32-C3 ohne PSRAM, Strom über USB) und zeigt auf einer Seite Uhrzeit, Busabfahrt, Fensterstatus und «Lichter aus». Die Gerätedatei nutzt das normale Theme und überschreibt nur die Grössen in `substitutions`; `page_pad: "36"` rückt den Inhalt so weit ein, dass er im Kreis liegt. Der Fensterstatus kommt als fertiger Text aus dem HA-Template-Sensor `sensor.fenster_status`; fehlt er, zeigt das Panel `–`. Auf Hardware ist das Board noch nicht geprüft, nur `esphome config`/`compile`.
 
 ## Generator (PoC)
 

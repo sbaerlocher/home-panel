@@ -1,0 +1,66 @@
+# Sunton ESP32-2424S012: ESP32-C3-MINI-1U (single core, no PSRAM), 1.28"
+# round GC9A01A 240x240 over SPI, CST816D touch over I2C.
+#
+# Sources: ESPHome device-builder board_bodies/esp32-2424s012.json and
+# openHASP 2424S012.ini (pins). Display driver is the native ESPHome model
+# (mipi_spi models/cyd.py: CS GPIO10, DC GPIO2, inverted colours); no
+# external components.
+#
+# Untested on hardware: the config compiles, flashing and heap are open.
+
+esp32:
+  variant: esp32c3
+  flash_size: 4MB
+  framework:
+    type: esp-idf
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+ota:
+  - platform: esphome
+    # Uses the API encryption key from interfaces.yaml.
+    encryption: {}
+
+logger:
+
+time:
+  - platform: homeassistant
+    id: panel_time
+
+spi:
+  clk_pin: GPIO6
+  mosi_pin: GPIO7
+
+i2c:
+  id: i2c_bus
+  sda: GPIO4
+  scl: GPIO5
+  scan: false
+
+output:
+  - platform: ledc
+    id: backlight_output
+    pin: GPIO3
+
+display:
+  - platform: mipi_spi
+    id: main_display
+    model: ESP32-2424S012
+    update_interval: never
+    auto_clear_enabled: false
+
+touchscreen:
+  - platform: cst816
+    id: main_touchscreen
+    i2c_id: i2c_bus
+    interrupt_pin: GPIO0
+    reset_pin: GPIO1
+
+lvgl:
+  displays: main_display
+  touchscreens: main_touchscreen
+  # No PSRAM: the draw buffer lives in internal RAM. 25 % of 240x240 at
+  # 16 bit is about 29 kB; drop to 12% if the heap runs short.
+  buffer_size: 25%

@@ -1,0 +1,36 @@
+# Desktop preview: same pages in an SDL window instead of the panel.
+# Needs SDL2 (sdl2-config on PATH). Press S in the window to save a snapshot.
+
+host:
+
+logger:
+
+time:
+  - platform: host
+    id: panel_time
+
+output:
+  # Stands in for the PWM backlight so interfaces.yaml builds unchanged.
+  - platform: template
+    id: backlight_output
+    type: float
+    write_action: []
+
+display:
+  - platform: sdl
+    id: main_display
+    dimensions:
+      width: 240
+      height: 240
+    snapshot_key: SDLK_s
+    auto_clear_enabled: false
+    update_interval: never
+
+touchscreen:
+  - platform: sdl
+    id: main_touchscreen
+    display: main_display
+
+lvgl:
+  displays: main_display
+  touchscreens: main_touchscreen

@@ -22,6 +22,7 @@ substitutions:
   mdi_thermometer: "\U000F050F"
   mdi_volume_high: "\U000F057E"
   mdi_weather_partly_cloudy: "\U000F0595"
+  mdi_window_closed_variant: "\U000F11DB"
   mdi_window_shutter: "\U000F111C"
 
 font:
@@ -49,6 +50,7 @@ font:
       - ${mdi_thermometer}
       - ${mdi_volume_high}
       - ${mdi_weather_partly_cloudy}
+      - ${mdi_window_closed_variant}
       - ${mdi_window_shutter}
   - file: materialdesignicons-webfont.ttf
     id: icon_lg

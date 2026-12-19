@@ -1,0 +1,46 @@
+# Eingang: Sunton ESP32-2424S012, 1.28" round 240x240, powered over USB.
+# One page; behaviour (dimming, waking) lives in HA automations.
+# Needs the HA template sensor sensor.fenster_status (window state as text).
+
+substitutions:
+  name: eingang-panel
+  friendly_name: Eingang Panel
+  board: esp32-2424s012
+  # core/theme (neutral) or themes/<name>
+  theme: core/theme
+  # Sizes for 240x240; these win over the theme tokens.
+  font_size_small: "14"
+  font_size_body: "18"
+  font_size_title: "24"
+  font_size_large: "48"
+  icon_size_md: "24"
+  icon_size_lg: "32"
+  # 36 px inset keeps the 168x168 content square inside the circle.
+  page_pad: "36"
+  gap: "6"
+  radius: "12"
+
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
+  min_version: 2026.12.0
+
+packages:
+  board: !include ../core/board/${board}.yaml
+  theme: !include ../${theme}.yaml
+  interfaces: !include ../core/interfaces.yaml
+  status: !include ../core/status.yaml
+
+  start: !include { file: ../core/widgets/page.yaml, vars: { id: start, rows: [CONTENT, CONTENT, CONTENT, FR(1)] } }
+  start_clock: !include
+    file: ../core/widgets/clock.yaml
+    vars: { id: start_clock, page: start, row: 0, col_span: 2, x_align: CENTER, style: text_title }
+  start_bus: !include
+    file: ../core/widgets/info.yaml
+    vars: { id: start_bus, page: start, row: 1, col_span: 2, icon: "${mdi_bus}", entity: sensor.tiefenau_abfahrt_panel }
+  start_windows: !include
+    file: ../core/widgets/info.yaml
+    vars: { id: start_windows, page: start, row: 2, col_span: 2, icon: "${mdi_window_closed_variant}", entity: sensor.fenster_status }
+  start_lights_off: !include
+    file: ../core/widgets/action.yaml
+    vars: { id: start_lights_off, page: start, row: 3, col_span: 2, label: Lichter aus, icon: "${mdi_lightbulb_group_off}", action: light.turn_off, entity: light.alle_raume }

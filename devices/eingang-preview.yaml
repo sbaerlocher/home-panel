@@ -1,0 +1,11 @@
+# Eingang page on the desktop: same device file, 240x240 SDL window instead of
+# the panel. Build with: esphome run devices/eingang-preview.yaml
+
+substitutions:
+  name: eingang-preview
+  board: sdl-240x240
+  # No HA on the desktop: the connection screen would cover every page.
+  status_screen: "false"
+
+packages:
+  device: !include eingang.yaml

@@ -42,13 +42,20 @@ lvgl:
             - label:
                 text: "${mdi_home_assistant}"
                 styles: text_icon_lg
+            # Full width and wrapped, so long texts stay inside small displays.
             - label:
                 text: "${friendly_name}"
                 styles: text_title
+                width: 100%
+                text_align: CENTER
+                long_mode: WRAP
             - label:
                 id: status_text
                 text: "WLAN wird verbunden ..."
                 styles: text_muted
+                width: 100%
+                text_align: CENTER
+                long_mode: WRAP
 
 interval:
   - interval: 1s

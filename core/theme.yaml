@@ -26,6 +26,8 @@ substitutions:
   radius: "16"
   pad: "12"
   gap: "10"
+  # Page inset; raise it on round displays to keep content inside the circle.
+  page_pad: ${pad}
   # Fonts: one family, four sizes
   font_file_text: InterVariable.ttf
   font_file_title: InterVariable.ttf
@@ -53,7 +55,7 @@ lvgl:
       bg_color: ${color_bg}
       bg_opa: COVER
       text_color: ${color_text}
-      pad_all: ${pad}
+      pad_all: ${page_pad}
       pad_row: ${gap}
       pad_column: ${gap}
     # Plain container inside a page or card; overrides LVGL's default text colour.
